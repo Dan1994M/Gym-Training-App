@@ -237,13 +237,13 @@ select{width:100%;font-size:17px;padding:12px;border:1px solid var(--bd);border-
 <dialog id="dDay"><div class="sh"><h2 id="dayT"></h2><ul class="sl" id="dayL"></ul>
 <div class="btns"><button class="sec" id="dayX">Schließen</button></div></div></dialog>
 
-<dialog id="dCat"><form class="sh" method="dialog" id="fCat"><h2 id="caT"></h2>
+<dialog id="dCat"><form class="sh" method="dialog" id="fCat" novalidate><h2 id="caT"></h2>
 <label>Name</label><input id="cN" required autocomplete="off" placeholder="z. B. Latzug">
 <label>Muskelgruppe</label><select id="cMg"></select>
 <div class="row" style="grid-template-columns:1fr 1fr"><div><label>Gewicht (kg)</label><input id="cW" type="text" inputmode="decimal" autocomplete="off"></div><div><label>Wdh. (Ziel)</label><input id="cR" type="number" inputmode="numeric"></div></div>
 <label class="ck"><input type="checkbox" id="cInv"> Gegengewicht (weniger kg = schwerer)</label>
 <div class="cs" id="caIn" style="text-align:left;margin-top:10px"></div>
-<div class="btns"><button type="button" class="del" id="caDel">Löschen</button><button type="button" class="sec" id="caX">Abbrechen</button><button class="pri">Speichern</button></div>
+<div class="btns"><button type="button" class="del" id="caDel">Löschen</button><button type="button" class="sec" id="caX">Abbrechen</button><button type="button" class="pri" id="caOk">Speichern</button></div>
 <button type="button" class="addx" id="caAdd" style="margin-top:10px">＋ Zu Plan hinzufügen</button>
 </form></dialog>
 
@@ -271,7 +271,7 @@ select{width:100%;font-size:17px;padding:12px;border:1px solid var(--bd);border-
 
 <script>
 // Bei jeder Änderung hochzählen
-const VER='1.7 · 28.11.2026';
+const VER='1.7.1 · 29.11.2026';
 const K='trainingsplaene_v1',$=id=>document.getElementById(id);
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 // Datenstruktur absichern (beim Start, nach Sync und nach Import)
@@ -736,12 +736,15 @@ function openCat(e){caE=e;$('caT').textContent=e?'Übung bearbeiten':'Neue Übun
   const ps=e?plansOf(key(e)):[];$('caIn').textContent=e?(ps.length?'In: '+ps.join(', '):'In keinem Plan'):'';
   $('caDel').style.display=e?'':'none';$('caAdd').hidden=!e;$('dCat').showModal()}
 $('cN').oninput=()=>{if(!$('cMg').value){const g=guess($('cN').value);g&&($('cMg').value=g)}};
-$('fCat').onsubmit=ev=>{const n=$('cN').value.trim();if(!n){ev.preventDefault();return}const nk=n.toLowerCase();
-  const ex=catalog().find(o=>key(o)===nk);if(ex&&ex!==caE&&!(caE&&same(caE).includes(ex))){alert('Eine Übung mit diesem Namen existiert bereits.');ev.preventDefault();return}
+// Speichern ohne native Formular-Validierung (iOS blockiert sonst still); Fehler werden angezeigt statt verschluckt
+$('fCat').onsubmit=ev=>{ev.preventDefault();$('caOk').click()};
+$('caOk').onclick=()=>{try{catSave()}catch(err){alert('Speichern fehlgeschlagen: '+err.message)}};
+function catSave(){const n=$('cN').value.trim();if(!n){alert('Bitte einen Namen eingeben.');$('cN').focus();return}const nk=n.toLowerCase();
+  const ex=catalog().find(o=>key(o)===nk);if(ex&&ex!==caE&&!(caE&&same(caE).includes(ex))){alert('Eine Übung mit diesem Namen existiert bereits.');return}
   let e=caE;if(!e){e={n,w:'',h:[]};D.cat.push(e)}
   const all=[e,...same(e)];all.forEach(o=>o.n=n);
   Object.assign(e,{r:$('cR').value,inv:$('cInv').checked,mg:$('cMg').value});
-  {const v=$('cW').value.trim().replace(',','.');setW(e,v===''||isNaN(+v)?'':+v)}sync(e);save();renderK()};
+  {const v=$('cW').value.trim().replace(',','.');setW(e,v===''||isNaN(+v)?'':+v)}sync(e);save();$('dCat').close();renderK()}
 $('caX').onclick=()=>$('dCat').close();
 $('caDel').onclick=()=>{const e=caE,k=key(e),ps=plansOf(k);
   if(!confirm(ps.length?`„${e.n}“ aus ${ps.length} Plan/Plänen (${ps.join(', ')}) und dem Katalog löschen – inkl. Historie?`:`„${e.n}“ inkl. Historie aus dem Katalog löschen?`))return;
