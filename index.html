@@ -146,6 +146,14 @@ h3{font-size:20px;margin:18px 2px 10px}
 .pk button.t{box-shadow:inset 0 0 0 2px var(--ok)}.pk button.c{background:var(--ac);color:#fff}
 .bwr{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:15px}
 .bwr button{border:0;background:none;color:var(--ac);font-size:15px;font-weight:600}
+.kg{margin-bottom:12px}.kg h3{margin:14px 2px 8px;font-size:15px;color:var(--mu);font-weight:600}
+select{width:100%;font-size:17px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);-webkit-appearance:none;appearance:none}
+.ktb{display:flex;gap:8px;margin-bottom:10px}.ktb button{flex:1;border:0;border-radius:12px;padding:12px 8px;font-size:15px;font-weight:600;background:var(--card);color:var(--ac)}
+.seg{display:flex;gap:6px}.seg button{flex:1;border:0;border-radius:10px;padding:11px 4px;font-size:14px;font-weight:600;background:var(--bg);color:var(--tx)}.seg button.on{background:var(--ac);color:#fff}
+.pkl{max-height:48vh;overflow-y:auto;margin-top:8px}.pkl h4{margin:12px 2px 4px;font-size:13px;color:var(--mu)}
+.pkl label{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:10px 4px;border-bottom:1px solid var(--bd);font-size:16px!important;color:var(--tx)!important}
+.pkl label input{width:22px;height:22px;flex:0 0 22px;margin:0}.pkl label small{color:var(--mu);margin-left:auto;font-size:13px;white-space:nowrap}.pkl label.in{opacity:.45}
+.gp{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}.gp b{display:block;margin-bottom:4px;font-size:15px}.gp small{color:var(--mu)}
 .stg{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}.stg i{width:8px;height:8px;border-radius:4px;background:var(--bd)}.stg i.on{background:var(--ok)}
 </style>
 </head>
@@ -154,13 +162,15 @@ h3{font-size:20px;margin:18px 2px 10px}
 <main id="main"></main>
 <main id="vT" hidden></main>
 <main id="vG" hidden></main>
+<main id="vK" hidden></main>
 <div id="act" hidden></div>
-<nav class="nav" id="nav"><button data-v="p" class="on">🏋️<span>Pläne</span></button><button data-v="t">📅<span>Training</span></button><button data-v="g">📈<span>Fortschritt</span></button></nav>
+<nav class="nav" id="nav"><button data-v="p" class="on">🏋️<span>Pläne</span></button><button data-v="t">📅<span>Training</span></button><button data-v="g">📈<span>Fortschritt</span></button><button data-v="k">📚<span>Katalog</span></button></nav>
 <button class="fab" id="fab" aria-label="Übung hinzufügen">+</button>
 
 <dialog id="dEx"><form class="sh" method="dialog" id="fEx">
 <h2 id="exT">Übung</h2>
 <label>Gerät / Übung</label><input id="iN" required autocomplete="off" placeholder="z. B. Beinpresse"><div class="sug" id="sug"></div>
+<label>Muskelgruppe</label><select id="iMg"></select>
 <div class="row">
 <div><label>Gewicht (kg)</label><div class="step"><button type="button" data-f="iW" data-d="-1">−</button><input id="iW" type="text" inputmode="decimal" autocomplete="off"><button type="button" data-f="iW" data-d="1">+</button></div></div>
 <div><label>Wdh.</label><div class="step"><button type="button" data-f="iR" data-d="-1">−</button><input id="iR" type="number" inputmode="numeric" min="0"><button type="button" data-f="iR" data-d="1">+</button></div></div>
@@ -227,6 +237,30 @@ h3{font-size:20px;margin:18px 2px 10px}
 <dialog id="dDay"><div class="sh"><h2 id="dayT"></h2><ul class="sl" id="dayL"></ul>
 <div class="btns"><button class="sec" id="dayX">Schließen</button></div></div></dialog>
 
+<dialog id="dCat"><form class="sh" method="dialog" id="fCat"><h2 id="caT"></h2>
+<label>Name</label><input id="cN" required autocomplete="off" placeholder="z. B. Latzug">
+<label>Muskelgruppe</label><select id="cMg"></select>
+<div class="row" style="grid-template-columns:1fr 1fr"><div><label>Gewicht (kg)</label><input id="cW" type="text" inputmode="decimal" autocomplete="off"></div><div><label>Wdh. (Ziel)</label><input id="cR" type="number" inputmode="numeric"></div></div>
+<label class="ck"><input type="checkbox" id="cInv"> Gegengewicht (weniger kg = schwerer)</label>
+<div class="cs" id="caIn" style="text-align:left;margin-top:10px"></div>
+<div class="btns"><button type="button" class="del" id="caDel">Löschen</button><button type="button" class="sec" id="caX">Abbrechen</button><button class="pri">Speichern</button></div>
+<button type="button" class="addx" id="caAdd" style="margin-top:10px">＋ Zu Plan hinzufügen</button>
+</form></dialog>
+
+<dialog id="dTo"><div class="sh"><h2>Zu welchem Plan?</h2><div class="sel" id="toL"></div>
+<div class="btns"><button class="sec" id="toX">Abbrechen</button></div></div></dialog>
+
+<dialog id="dAdd"><div class="sh"><h2 id="adT">Aus Katalog hinzufügen</h2><input id="adQ" autocomplete="off" placeholder="Suchen …"><div class="pkl" id="adL"></div>
+<div class="cs" style="text-align:left;margin-top:8px">Neue Übungen bekommen 3 Sätze; Gewicht und Wdh. kommen aus dem Katalog (sonst 8 Wdh.).</div>
+<div class="btns"><button class="sec" id="adX">Abbrechen</button><button class="pri" id="adOk">Hinzufügen</button></div></div></dialog>
+
+<dialog id="dGen"><div class="sh"><h2>Pläne generieren</h2>
+<label>Split</label><div class="seg" id="gnS"></div>
+<label>Übungen pro Plan</label><div class="step" style="max-width:160px"><button type="button" data-f="gnN" data-d="-1">−</button><input id="gnN" type="number" inputmode="numeric" value="6"><button type="button" data-f="gnN" data-d="1">+</button></div>
+<div id="gnP"></div>
+<div class="btns"><button class="sec" id="gnR">🎲 Neu würfeln</button><button class="pri" id="gnOk">Erstellen</button></div>
+<div class="btns" style="margin-top:8px"><button class="sec" id="gnX">Abbrechen</button></div></div></dialog>
+
 <dialog id="dDet"><div class="sh">
 <h2 id="dtT"></h2>
 <div class="kp" id="dtK"></div>
@@ -237,7 +271,7 @@ h3{font-size:20px;margin:18px 2px 10px}
 
 <script>
 // Bei jeder Änderung hochzählen
-const VER='1.6 · 24.11.2026';
+const VER='1.7 · 28.11.2026';
 const K='trainingsplaene_v1',$=id=>document.getElementById(id);
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 // Datenstruktur absichern (beim Start, nach Sync und nach Import)
@@ -247,6 +281,10 @@ function norm(){
   D.plans.forEach((p,i)=>{p.name=String(p.name||'Plan '+(i+1));p.ex=(Array.isArray(p.ex)?p.ex:[]).filter(e=>e&&typeof e==='object'&&String(e.n||'').trim());
     p.ex.forEach(e=>{e.n=String(e.n);if(!Array.isArray(e.h))e.h=e.w!==''&&e.w!=null&&!isNaN(+e.w)?[{d:today(),w:+e.w}]:[];
       e.h=e.h.filter(x=>x&&typeof x.d==='string'&&!isNaN(+x.w)).map(x=>({...x,w:+x.w}));delete e.st})});
+  D.cat=(Array.isArray(D.cat)?D.cat:[]).filter(e=>e&&typeof e==='object'&&String(e.n||'').trim());
+  {const pk=new Set();D.plans.forEach(p=>p.ex.forEach(e=>pk.add(e.n.trim().toLowerCase())));
+   D.cat=D.cat.filter(e=>{e.n=String(e.n);const k=e.n.trim().toLowerCase();if(pk.has(k))return false;pk.add(k);
+     e.h=(Array.isArray(e.h)?e.h:[]).filter(x=>x&&typeof x.d==='string'&&!isNaN(+x.w)).map(x=>({...x,w:+x.w}));return true})}
   D.sess=Array.isArray(D.sess)?D.sess.filter(x=>x&&x.st&&x.en):[];if(D.act&&typeof D.act!=='object')D.act=null;D.act=D.act||null;
   if(!(D.cur>=0&&D.cur<D.plans.length))D.cur=0}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -254,9 +292,13 @@ norm();
 let editEx=-1,editPl=-1,detEx=-1;
 const save=(b=true)=>{if(b)D.mod=Date.now();try{localStorage.setItem(K,JSON.stringify(D))}catch(e){if(!save.w){save.w=1;alert('Speichern fehlgeschlagen (Speicher voll?). Bitte ein Backup exportieren.')}}if(b)schedPush()};
 const key=e=>e.n.trim().toLowerCase();
-const same=e=>{const k=key(e),r=[];D.plans.forEach(p=>p.ex.forEach(o=>{if(o!==e&&key(o)===k)r.push(o)}));return r};
+const same=e=>{const k=key(e),r=[];D.plans.forEach(p=>p.ex.forEach(o=>{if(o!==e&&key(o)===k)r.push(o)}));D.cat.forEach(o=>{if(o!==e&&key(o)===k)r.push(o)});return r};
+// Katalog-only-Einträge: entfernen, sobald die Übung in einem Plan steht; behalten, wenn sie aus dem letzten Plan fliegt
+const inPl=k=>D.plans.some(p=>p.ex.some(o=>key(o)===k));
+const uncat=k=>{D.cat=D.cat.filter(o=>key(o)!==k)};
+const keepCat=e=>{if(!same(e).length){const c={...e,h:e.h.map(x=>({...x}))};delete c.s;D.cat.push(c)}};
 // Gewicht, Wdh. und Historie global auf alle Pläne übertragen (Sätze bleiben planspezifisch)
-function sync(e){same(e).forEach(o=>{o.w=e.w;o.r=e.r;o.inv=!!e.inv;o.sk=e.sk;o.h=e.h.map(x=>({...x,...(x.s?{s:[...x.s]}:{})}))})}
+function sync(e){same(e).forEach(o=>{o.w=e.w;o.r=e.r;o.inv=!!e.inv;o.sk=e.sk;o.mg=e.mg||'';o.h=e.h.map(x=>({...x,...(x.s?{s:[...x.s]}:{})}))})}
 // Gegengewicht: weniger kg = Fortschritt. Vorzeichen der Verbesserung
 const sg=e=>e.inv?-1:1;
 // Vergleich zweier Historieneinträge: 1 besser, -1 schlechter, 0 gleich (Gewicht zuerst, dann Summe Wdh.)
@@ -318,14 +360,14 @@ function render(){
   if(D.cur>=D.plans.length)D.cur=0;
   $('tabs').innerHTML=D.plans.map((p,i)=>`<button class="tab${i==D.cur?' on':''}" data-i="${i}">${esc(p.name)}</button>`).join('')+'<button class="tab" data-i="new">＋ Plan</button>';
   const p=D.plans[D.cur];
-  $('main').innerHTML=`<div class="bar"><span>${p.ex.length} Übungen · ${p.ex.reduce((a,e)=>a+(+e.s||0),0)} Sätze</span><button id="plEd">Plan bearbeiten</button></div>`+
+  $('main').innerHTML=`<div class="bar"><span>${p.ex.length} Übungen · ${p.ex.reduce((a,e)=>a+(+e.s||0),0)} Sätze</span><span><button id="plAd">＋ Aus Katalog</button> · <button id="plEd">Bearbeiten</button></span></div>`+
   (p.ex.length?p.ex.map((e,i)=>{const l=e.h[e.h.length-1];return `<div class="card"><div class="grow">
   <div class="n" data-d="${i}">${esc(e.n)}${e.inv?'<small>⇅ Gegengew.</small>':''}${l?`<small>${ago(l.d)}</small>`:''}</div>
   <div class="qs"><div class="qw"><button data-q="-1" data-e="${i}">−</button><span id="w${i}" data-w="${i}"><b>${fmt(e.w)}</b> kg</span><button data-q="1" data-e="${i}">+</button></div>
   <span class="p" data-d="${i}"><b>${fmt(e.s)}</b> × <b>${fmt(e.r)}</b></span></div>${(g=>g?`<div class="hint${g.i?' i':''}" data-sg="${i}">💡 ${esc(g.s)}</div>`:'')(prog(e).sg)}</div>
   <div class="ord"><button data-m="-1" data-e="${i}">▲</button><button data-m="1" data-e="${i}">▼</button></div></div>`}).join('')
   :'<div class="empty">Noch keine Übungen.<br>Tippe auf ＋ um eine hinzuzufügen.</div>');
-  $('plEd').onclick=()=>openPl(D.cur);
+  $('plEd').onclick=()=>openPl(D.cur);$('plAd').onclick=()=>openAdd(D.cur);
 }
 $('tabs').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;if(i==='new')return openPl(-1);D.cur=+i;save();render()};
 $('main').onclick=ev=>{
@@ -378,13 +420,13 @@ $('dtE').onclick=()=>{$('dDet').close();D.cur=detPI;if(view!=='p')setView('p');o
 function openEx(i){
   editEx=i;const e=i>=0?D.plans[D.cur].ex[i]:{n:'',w:'',r:10,s:3};
   $('exT').textContent=i>=0?'Übung bearbeiten':'Neue Übung';
-  $('iN').value=e.n;$('iW').value=String(e.w).replace('.',',');$('iR').value=e.r;$('iS').value=e.s;$('iInv').checked=!!e.inv;
+  $('iN').value=e.n;$('iW').value=String(e.w).replace('.',',');$('iR').value=e.r;$('iS').value=e.s;$('iInv').checked=!!e.inv;$('iMg').value=e.mg||'';
   $('exDel').style.display=i>=0?'':'none';$('sug').innerHTML='';$('dEx').showModal();
 }
 // Katalog: alle Übungen aus allen Plänen, eindeutig nach Name, jeweils zuletzt geänderte Variante
 function catalog(){
   const m={};D.plans.forEach(p=>p.ex.forEach(e=>{const k=e.n.trim().toLowerCase(),d=(e.h[e.h.length-1]||{d:''}).d;
-    if(!m[k]||d>m[k].d)m[k]={e,d}}));return Object.values(m).map(x=>x.e);
+    if(!m[k]||d>m[k].d)m[k]={e,d}}));D.cat.forEach(e=>{const k=key(e);if(!m[k])m[k]={e}});return Object.values(m).map(x=>x.e);
 }
 let sugList=[];
 $('iN').oninput=()=>{
@@ -396,7 +438,7 @@ $('iN').oninput=()=>{
   $('sug').innerHTML=sugList.map((e,i)=>`<button type="button" data-s="${i}" class="${cur.has(e.n.trim().toLowerCase())?'in':''}">${esc(e.n)}<small>${fmt(e.w)} kg · ${fmt(e.r)} Wdh.</small></button>`).join('');
 };
 $('sug').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;const e=sugList[+b.dataset.s];
-  $('iN').value=e.n;$('iW').value=String(e.w).replace('.',',');$('iR').value=e.r;$('iS').value=e.s;$('iInv').checked=!!e.inv;$('sug').innerHTML='';};
+  $('iN').value=e.n;$('iW').value=String(e.w).replace('.',',');$('iR').value=e.r;$('iS').value=e.s;$('iInv').checked=!!e.inv;$('iMg').value=e.mg||'';$('sug').innerHTML='';};
 function openPl(i){
   editPl=i;$('plT').textContent=i>=0?'Plan bearbeiten':'Neuer Plan';
   $('iP').value=i>=0?D.plans[i].name:'';$('plDel').style.display=i>=0&&D.plans.length>1?'':'none';$('dPl').showModal();
@@ -406,18 +448,18 @@ document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const f=$(b.
 $('fEx').onsubmit=()=>{
   const n=$('iN').value.trim();if(!n)return;const ex=D.plans[D.cur].ex;
   const e=editEx>=0?ex[editEx]:{h:[]};
-  Object.assign(e,{n,r:$('iR').value,s:$('iS').value,inv:$('iInv').checked});
+  Object.assign(e,{n,r:$('iR').value,s:$('iS').value,inv:$('iInv').checked,mg:$('iMg').value||guess(n)});
   const m=same(e)[0];if(m&&(editEx<0||!e.h.length))e.h=m.h.map(x=>({...x}));
   {const v=$('iW').value.trim().replace(',','.');setW(e,v===''||isNaN(+v)?'':+v)}
-  if(editEx<0)ex.push(e);sync(e);save();render();
+  if(editEx<0)ex.push(e);sync(e);uncat(key(e));save();render();
 };
-$('exDel').onclick=()=>{if(confirm('Übung inkl. Historie löschen?')){D.plans[D.cur].ex.splice(editEx,1);save();render();$('dEx').close()}};
+$('exDel').onclick=()=>{if(confirm('Übung aus diesem Plan entfernen?\nSie bleibt mit Historie im Katalog.')){const[e]=D.plans[D.cur].ex.splice(editEx,1);keepCat(e);save();render();$('dEx').close()}};
 $('exX').onclick=()=>$('dEx').close();
 $('fPl').onsubmit=ev=>{
   const n=$('iP').value.trim();if(!n)return;
   if(editPl>=0){const o=D.plans[editPl].name;if(o!==n){if(D.plans.some((p,i)=>i!==editPl&&p.name===n)){alert('Ein Plan mit diesem Namen existiert bereits.');ev.preventDefault();return}D.del=D.del||[];D.sess.forEach(x=>{if(x.pn===o){D.del.push(sid(x));x.pn=n}});if(D.act&&D.act.pn===o)D.act.pn=n;D.plans[editPl].name=n}}else{if(D.plans.some(p=>p.name===n)){alert('Ein Plan mit diesem Namen existiert bereits.');ev.preventDefault();return}D.plans.push({name:n,ex:[]});D.cur=D.plans.length-1}save();render();
 };
-$('plDel').onclick=()=>{if(D.act&&D.act.pn===D.plans[editPl].name){alert('Dieser Plan wird gerade trainiert.');return}if(confirm('Plan inkl. aller Übungen löschen?')){D.plans.splice(editPl,1);D.cur=0;save();render();$('dPl').close()}};
+$('plDel').onclick=()=>{if(D.act&&D.act.pn===D.plans[editPl].name){alert('Dieser Plan wird gerade trainiert.');return}if(confirm('Plan löschen?\nDie Übungen bleiben im Katalog.')){const[p]=D.plans.splice(editPl,1);p.ex.forEach(keepCat);D.cur=0;save();render();$('dPl').close()}};
 $('plX').onclick=()=>$('dPl').close();
 
 // ===== Training-Tracking =====
@@ -436,8 +478,9 @@ const MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','Septe
 
 function setView(v){view=v;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  $('main').hidden=v!=='p';$('tabs').hidden=v!=='p';$('fab').hidden=v!=='p';$('vT').hidden=v!=='t';$('vG').hidden=v!=='g';
-  $('h1').textContent=v==='p'?'Pläne':v==='t'?'Training':'Fortschritt';v==='t'?renderT():v==='g'?renderG():render();scrollTo(0,0)}
+  $('main').hidden=v!=='p';$('tabs').hidden=v!=='p';$('fab').hidden=v!=='p';$('vT').hidden=v!=='t';$('vG').hidden=v!=='g';$('vK').hidden=v!=='k';
+  $('h1').textContent={p:'Pläne',t:'Training',g:'Fortschritt',k:'Katalog'}[v];rv();scrollTo(0,0)}
+const rv=()=>view==='t'?renderT():view==='g'?renderG():view==='k'?renderK():render();
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');b&&setView(b.dataset.v)};
 
 // Start
@@ -490,7 +533,7 @@ function showAct(){
   $('aRest').onclick=()=>{if(A.rs){A.lr=Date.now()-A.rs;A.rs=0}else A.rs=Date.now();navigator.vibrate&&navigator.vibrate(15);save();showAct()};
   clearInterval(tick);tick=setInterval(()=>{const c=$('clk');c&&(c.textContent=hms(Date.now()-A.st));const r=$('rclk');r&&A.rs&&(r.textContent=hms(Date.now()-A.rs))},1000);
 }
-function hideAct(){clearInterval(tick);$('act').hidden=true;document.body.style.overflow='';view==='t'?renderT():view==='g'?renderG():render()}
+function hideAct(){clearInterval(tick);$('act').hidden=true;document.body.style.overflow='';rv()}
 let optI=-1;
 // Satz-Wdh.: antippen = Ziel, erneut = −1, bei 0 wieder leer; lange drücken = Eingabe
 function setVal(i,k,v){const A=D.act,x=items()[i];if(!x)return;A.sets=A.sets||{};const s=A.sets[x.id]=A.sets[x.id]||[];
@@ -656,6 +699,95 @@ const delSess=e=>{const b=e.target.closest('[data-del]');if(!b||!confirm('Traini
 $('dayL').onclick=delSess;$('vT').addEventListener('click',e=>{if(e.target.closest('.sl'))delSess(e)});
 $('dayX').onclick=()=>$('dDay').close();
 
+// ===== Übungskatalog =====
+const MG=['Brust','Rücken','Schultern','Bizeps','Trizeps','Beine','Beinbeuger','Gesäß','Waden','Bauch'];
+// Muskelgruppe aus dem Namen raten (nur Vorschlag, im Katalog korrigierbar)
+const GR=[[/beinbeuger|leg ?curl|hamstring/,'Beinbeuger'],[/wade|calf/,'Waden'],[/trizeps|triceps|dips|french|push ?down|kickback/,'Trizeps'],
+  [/bizeps|biceps|curl|hammer/,'Bizeps'],[/bauch|crunch|plank|sit-?up|core|rumpf|beinheben/,'Bauch'],[/gesäß|glute|hip ?thrust|abduk/,'Gesäß'],
+  [/schulter|seitheb|shoulder|military|overhead|frontheb|face ?pull|reverse|nackendr/,'Schultern'],
+  [/(^|[^d])rücken|latz|lat |ruder|row|klimmz|pull-?up|kreuzheb|deadlift|hyperext|pulldown|shrug/,'Rücken'],
+  [/bein|knie|squat|ausfallschr|lunge|adduk|quad|leg ?press|leg ?ext|hackenschmidt/,'Beine'],[/brust|bank|butterfly|fly|chest|liegestütz|push-?up|cable ?cross/,'Brust']];
+const guess=n=>{const l=String(n).toLowerCase();const r=GR.find(([re])=>re.test(l));return r?r[1]:''};
+const mgOpts=()=>'<option value="">– keine –</option>'+MG.map(m=>`<option>${m}</option>`).join('');
+$('iMg').innerHTML=mgOpts();$('cMg').innerHTML=mgOpts();
+const plansOf=k=>D.plans.filter(p=>p.ex.some(o=>key(o)===k)).map(p=>p.name);
+const byMg=l=>{const g={};l.forEach(e=>(g[e.mg||'']=g[e.mg||'']||[]).push(e));
+  return [...MG,''].filter(m=>g[m]).map(m=>[m||'Ohne Muskelgruppe',g[m].sort((a,b)=>a.n.localeCompare(b.n,'de'))])};
+let kQ='',kL=[];
+function renderK(){
+  const un=catalog().filter(e=>!e.mg&&guess(e.n)).length;
+  $('vK').innerHTML=`<div class="ktb"><button id="kNew">＋ Neue Übung</button><button id="kGen">⚙️ Pläne generieren</button></div>`+
+  (un?`<button class="addx" id="kAuto" style="margin-bottom:10px">🪄 Muskelgruppen automatisch zuordnen (${un})</button>`:'')+
+  `<input id="kQ" autocomplete="off" placeholder="Suchen …" value="${esc(kQ)}" style="margin-bottom:4px"><div id="kList"></div>`;
+  $('kQ').oninput=()=>{kQ=$('kQ').value;renderKL()};$('kNew').onclick=()=>openCat(null);$('kGen').onclick=openGen;
+  $('kAuto')&&($('kAuto').onclick=()=>{let n=0;catalog().forEach(e=>{if(!e.mg){const g=guess(e.n);if(g){e.mg=g;sync(e);n++}}});save();renderK();alert(n+' Übungen zugeordnet. Bitte kurz prüfen – antippen zum Ändern.')});
+  renderKL()}
+function renderKL(){const q=kQ.trim().toLowerCase(),all=catalog();
+  kL=all.filter(e=>!q||e.n.toLowerCase().includes(q));let j=0;
+  $('kList').innerHTML=(all.length?'':'<div class="empty">Noch keine Übungen.<br>Lege Übungen hier oder in einem Plan an.</div>')+
+  byMg(kL).map(([m,l])=>`<div class="kg"><h3>${esc(m)} · ${l.length}</h3>`+l.map(e=>{const i=kL.indexOf(e),ps=plansOf(key(e));
+    return `<div class="card" data-k="${i}"><div class="grow"><div class="n">${esc(e.n)}${e.inv?'<small>⇅ Gegengew.</small>':''}</div>
+    <div class="pgm">${fmt(e.w)} kg · ${fmt(e.r)} Wdh. · ${ps.length?esc(ps.join(', ')):'<i>in keinem Plan</i>'}</div></div></div>`}).join('')+'</div>').join('')}
+$('vK').onclick=ev=>{const c=ev.target.closest('[data-k]');c&&openCat(kL[+c.dataset.k])};
+// Katalogeintrag bearbeiten: Änderungen gelten für alle Vorkommen (Pläne + Katalog)
+let caE=null;
+function openCat(e){caE=e;$('caT').textContent=e?'Übung bearbeiten':'Neue Übung';$('cN').value=e?e.n:'';$('cMg').value=e?e.mg||'':'';
+  $('cW').value=e?String(e.w).replace('.',','):'';$('cR').value=e?e.r:8;$('cInv').checked=!!(e&&e.inv);
+  const ps=e?plansOf(key(e)):[];$('caIn').textContent=e?(ps.length?'In: '+ps.join(', '):'In keinem Plan'):'';
+  $('caDel').style.display=e?'':'none';$('caAdd').hidden=!e;$('dCat').showModal()}
+$('cN').oninput=()=>{if(!$('cMg').value){const g=guess($('cN').value);g&&($('cMg').value=g)}};
+$('fCat').onsubmit=ev=>{const n=$('cN').value.trim();if(!n){ev.preventDefault();return}const nk=n.toLowerCase();
+  const ex=catalog().find(o=>key(o)===nk);if(ex&&ex!==caE&&!(caE&&same(caE).includes(ex))){alert('Eine Übung mit diesem Namen existiert bereits.');ev.preventDefault();return}
+  let e=caE;if(!e){e={n,w:'',h:[]};D.cat.push(e)}
+  const all=[e,...same(e)];all.forEach(o=>o.n=n);
+  Object.assign(e,{r:$('cR').value,inv:$('cInv').checked,mg:$('cMg').value});
+  {const v=$('cW').value.trim().replace(',','.');setW(e,v===''||isNaN(+v)?'':+v)}sync(e);save();renderK()};
+$('caX').onclick=()=>$('dCat').close();
+$('caDel').onclick=()=>{const e=caE,k=key(e),ps=plansOf(k);
+  if(!confirm(ps.length?`„${e.n}“ aus ${ps.length} Plan/Plänen (${ps.join(', ')}) und dem Katalog löschen – inkl. Historie?`:`„${e.n}“ inkl. Historie aus dem Katalog löschen?`))return;
+  D.plans.forEach(p=>p.ex=p.ex.filter(o=>key(o)!==k));uncat(k);save();$('dCat').close();renderK()};
+$('caAdd').onclick=()=>{$('dCat').close();const k=key(caE);
+  $('toL').innerHTML=D.plans.map((p,i)=>{const h=p.ex.some(o=>key(o)===k);return `<button data-p="${i}" ${h?'disabled style="opacity:.45"':''}><span style="color:${col(p.name)}">●</span> ${esc(p.name)}<small>${h?'enthält die Übung bereits':p.ex.length+' Übungen'}</small></button>`}).join('');$('dTo').showModal()};
+$('toL').onclick=ev=>{const b=ev.target.closest('[data-p]');if(!b||b.disabled)return;addTo(+b.dataset.p,[caE]);$('dTo').close();save();renderK()};
+$('toX').onclick=()=>$('dTo').close();
+// Übung(en) aus dem Katalog in einen Plan übernehmen: 3 Sätze, Gewicht/Wdh./Historie aus dem Katalog
+function addTo(pi,list){const p=D.plans[pi];list.forEach(c=>{const k=key(c);if(p.ex.some(o=>key(o)===k))return;
+  const e={n:c.n,w:c.w,r:c.r===''||c.r==null?'8':c.r,s:'3',inv:!!c.inv,mg:c.mg||'',sk:c.sk,h:(c.h||[]).map(x=>({...x,...(x.s?{s:[...x.s]}:{})}))};
+  p.ex.push(e);sync(e);uncat(k)})}
+let adPI=0,adSel=new Set(),adL=[];
+function openAdd(pi){adPI=pi;adSel=new Set();$('adQ').value='';$('adT').textContent='Zu „'+D.plans[pi].name+'“ hinzufügen';renderAdd();$('dAdd').showModal()}
+function renderAdd(){const q=$('adQ').value.trim().toLowerCase(),inP=new Set(D.plans[adPI].ex.map(key));
+  adL=catalog().filter(e=>!q||e.n.toLowerCase().includes(q));
+  $('adL').innerHTML=adL.length?byMg(adL).map(([m,l])=>`<h4>${esc(m)}</h4>`+l.map(e=>{const k=key(e),h=inP.has(k);
+    return `<label class="${h?'in':''}"><input type="checkbox" data-a="${esc(k)}" ${h?'checked disabled':adSel.has(k)?'checked':''}>${esc(e.n)}<small>${fmt(e.w)} kg · ${fmt(e.r)}</small></label>`}).join('')).join('')
+    :'<div class="empty" style="padding:20px">Keine Übungen gefunden.</div>';$('adOk').textContent=adSel.size?adSel.size+' hinzufügen':'Hinzufügen'}
+$('adQ').oninput=renderAdd;
+$('adL').onchange=ev=>{const k=ev.target.dataset.a;if(k==null)return;ev.target.checked?adSel.add(k):adSel.delete(k);$('adOk').textContent=adSel.size?adSel.size+' hinzufügen':'Hinzufügen'};
+$('adOk').onclick=()=>{if(!adSel.size){$('dAdd').close();return}addTo(adPI,catalog().filter(e=>adSel.has(key(e))));save();$('dAdd').close();render()};
+$('adX').onclick=()=>$('dAdd').close();
+// ===== Plan-Generator =====
+const SPL={gk:{l:'Ganzkörper',d:[['Ganzkörper A',['Beine','Brust','Rücken','Schultern','Beinbeuger','Bizeps','Trizeps','Bauch','Gesäß','Waden']],['Ganzkörper B',['Beine','Rücken','Brust','Schultern','Beinbeuger','Trizeps','Bizeps','Bauch','Gesäß','Waden']]]},
+  ou:{l:'OK / UK',d:[['Oberkörper',['Brust','Rücken','Schultern','Brust','Rücken','Bizeps','Trizeps','Schultern']],['Unterkörper',['Beine','Beinbeuger','Gesäß','Beine','Waden','Bauch','Beinbeuger','Bauch']]]},
+  ppl:{l:'Push/Pull/Beine',d:[['Push',['Brust','Schultern','Trizeps','Brust','Schultern','Trizeps']],['Pull',['Rücken','Bizeps','Rücken','Schultern','Bizeps','Rücken']],['Beine',['Beine','Beinbeuger','Gesäß','Waden','Bauch','Beine','Beinbeuger','Bauch']]]}};
+let gnK='ou',gnR=[];
+function openGen(){if(!catalog().some(e=>e.mg)){alert('Ordne deinen Übungen zuerst Muskelgruppen zu (Übung antippen oder 🪄).');return}genRoll();$('dGen').showModal()}
+function genRoll(){const n=Math.max(2,Math.min(12,+$('gnN').value||6)),cat=catalog().filter(e=>e.mg),use={};$('gnN').value=n;
+  gnR=SPL[gnK].d.map(([name,gs])=>{const pl=[],inP=new Set();let prog=true;
+    while(pl.length<n&&prog){prog=false;for(const g of gs){if(pl.length>=n)break;
+      const c=cat.filter(e=>e.mg===g&&!inP.has(key(e))).map(e=>({e,r:Math.random()})).sort((a,b)=>(use[key(a.e)]||0)-(use[key(b.e)]||0)||a.r-b.r);
+      if(!c.length)continue;const e=c[0].e;inP.add(key(e));use[key(e)]=(use[key(e)]||0)+1;pl.push(e);prog=true}}
+    return {name,ex:pl}});
+  const miss=catalog().filter(e=>!e.mg).length;
+  $('gnS').innerHTML=Object.entries(SPL).map(([k,v])=>`<button data-s="${k}" class="${k===gnK?'on':''}">${v.l}</button>`).join('');
+  $('gnP').innerHTML=gnR.map(p=>`<div class="gp"><b>${esc(p.name)} <small>· ${p.ex.length} Übungen${p.ex.length<n?' (zu wenige im Katalog)':''}</small></b>${p.ex.map(e=>esc(e.n)+' <small>'+esc(e.mg)+'</small>').join('<br>')||'<small>Keine passenden Übungen</small>'}</div>`).join('')+
+    `<div class="cs" style="text-align:left;margin-top:10px">3 Sätze je Übung · Gewicht und Wdh. aus dem Katalog (sonst 8).${miss?` ${miss} Übung(en) ohne Muskelgruppe werden nicht berücksichtigt.`:''}</div>`}
+$('gnS').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;gnK=b.dataset.s;genRoll()};
+$('gnN').oninput=genRoll;$('dGen').addEventListener('click',ev=>{if(ev.target.closest('[data-f="gnN"]'))genRoll()});
+$('gnR').onclick=genRoll;$('gnX').onclick=()=>$('dGen').close();
+$('gnOk').onclick=()=>{const ok=gnR.filter(p=>p.ex.length);if(!ok.length)return;let first=-1;
+  ok.forEach(p=>{let nm=p.name,i=2;while(D.plans.some(x=>x.name===nm))nm=p.name+' '+i++;D.plans.push({name:nm,ex:[]});const pi=D.plans.length-1;if(first<0)first=pi;addTo(pi,p.ex)});
+  D.cur=first;save();$('dGen').close();setView('p')};
+
 // ===== Dropbox-Sync (OAuth PKCE, Datei im App-Ordner) =====
 const SK='trainingsplaene_sync',FP='/trainingsplan.json',RURI=location.origin+location.pathname;
 let S={};try{S=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
@@ -686,7 +818,7 @@ function merge(L,R){
   const n=(L.mod||0)>=(R.mod||0)?L:R;
   return {...n,sess:Object.values(m).sort((a,b)=>a.st-b.st),del,mod:Math.max(L.mod||0,R.mod||0)}}
 function closeDlg(){document.querySelectorAll('dialog[open]').forEach(d=>d.id!=='dSy'&&d.close())}
-function refresh(){if(D.act)showAct();else if(!$('act').hidden)hideAct();else view==='t'?renderT():view==='g'?renderG():render()}
+function refresh(){if(D.act)showAct();else if(!$('act').hidden)hideAct();else rv()}
 async function dbxSync(){if(!S.rt){stat('Nicht verbunden – Daten nur auf diesem Gerät','off');return}
   if(busy){again=true;return}busy=true;stat('Synchronisiere …','b');
   try{const R=await dl(),M=R?merge(D,R):D,js=JSON.stringify(M);
