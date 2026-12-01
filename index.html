@@ -274,7 +274,7 @@ select{width:100%;font-size:17px;padding:12px;border:1px solid var(--bd);border-
 
 <script>
 // Bei jeder Änderung hochzählen
-const VER='1.8 · 01.12.2026';
+const VER='1.8.1 · 01.12.2026';
 const K='trainingsplaene_v1',$=id=>document.getElementById(id);
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 // Datenstruktur absichern (beim Start, nach Sync und nach Import)
@@ -670,7 +670,7 @@ function renderG(){
   const up4=wd.filter(x=>x.m4>0).length,stg=wd.filter(x=>x.stag).length,pr=gL.map(x=>prog(x.e)),nsg=pr.filter(x=>x.sg).length;
   $('vG').innerHTML=`<div class="tabs">${['',...D.plans.map(p=>p.name)].map(n=>`<button class="tab${n===gF?' on':''}" data-gf="${esc(n)}">${n===''?'Alle':esc(n)}</button>`).join('')}</div>`+
   `<div class="bwr"><span>Körpergewicht <b>${D.bw?fmt(D.bw)+' kg':'–'}</b></span><button id="bwE">${D.bw?'Ändern':'Eintragen'}</button></div>`+
-  (bkList().length?`<button class="addx" id="bkO" style="margin-bottom:12px">⇄ Alle Ziele auf 8 Wdh. umstellen (${bkList().length})</button>`:'')+
+  // Sammelaktion „Alle Ziele auf 8 Wdh.“ ausgeblendet (nur für die Erstumstellung nötig); Code bleibt erhalten
   (gL.length?`<div class="kp"><div><small>Vorschläge</small><b style="color:var(--ac)">${nsg}</b><small>offen</small></div><div><small>Gesteigert</small><b class="up">${up4}</b><small>letzte 4 W.</small></div><div><small>Stagniert</small><b style="color:#ff9f0a">${stg}</b><small>≥ 3 Wochen</small></div></div>`+
   gL.map((x,j)=>{const e=x.e,g=inf[j];
     if(!g)return `<div class="pgc" data-g="${j}"><div class="grow"><div class="n">${esc(e.n)}</div><div class="pgm">Noch keine Daten</div>${pr[j].sg?`<div class="hint${pr[j].sg.i?' i':''}" data-sgg="${j}">💡 ${esc(pr[j].sg.s)}</div>`:''}</div></div>`;
