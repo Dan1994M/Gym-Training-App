@@ -261,6 +261,9 @@ select{width:100%;font-size:17px;padding:12px;border:1px solid var(--bd);border-
 <div class="btns"><button class="sec" id="gnR">🎲 Neu würfeln</button><button class="pri" id="gnOk">Erstellen</button></div>
 <div class="btns" style="margin-top:8px"><button class="sec" id="gnX">Abbrechen</button></div></div></dialog>
 
+<dialog id="dSum"><div class="sh"><h2>Training gespeichert 💪</h2><div class="cs" style="text-align:left;margin-bottom:10px">Bereit zur Steigerung – antippen zum Übernehmen:</div><div class="sel" id="sumL"></div>
+<div class="btns"><button class="sec" id="sumX">Später</button></div></div></dialog>
+
 <dialog id="dDet"><div class="sh">
 <h2 id="dtT"></h2>
 <div class="kp" id="dtK"></div>
@@ -271,7 +274,7 @@ select{width:100%;font-size:17px;padding:12px;border:1px solid var(--bd);border-
 
 <script>
 // Bei jeder Änderung hochzählen
-const VER='1.7.1 · 29.11.2026';
+const VER='1.8 · 01.12.2026';
 const K='trainingsplaene_v1',$=id=>document.getElementById(id);
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 // Datenstruktur absichern (beim Start, nach Sync und nach Import)
@@ -304,23 +307,23 @@ const sg=e=>e.inv?-1:1;
 // Vergleich zweier Historieneinträge: 1 besser, -1 schlechter, 0 gleich (Gewicht zuerst, dann Summe Wdh.)
 const sum=a=>a.reduce((x,y)=>x+y,0);
 // ===== Progression 8 → 10 → 12 → mehr Gewicht =====
-// Aufstieg: 2 Trainings in Folge, alle Sätze ≥ aktuelles Ziel, bei gleichem Gewicht und Ziel.
-const ST=[8,10,12];
+// Aufstieg: NU Trainings in Folge, alle Sätze ≥ aktuelles Ziel, bei gleichem Gewicht und Ziel.
+const ST=[8,10,12],NU=3;
 const loadOf=(e,w)=>e.inv?(D.bw?D.bw-w:null):w;
 // Gewicht für Ziel-Wdh. aus geschafften Wdh. schätzen (Epley), bei Gegengewicht über Körpergewicht
 function est(e,w,reps,to){const L=loadOf(e,w);if(L==null||L<=0)return null;const L2=L*(1+reps/30)/(1+to/30);return Math.round(e.inv?D.bw-L2:L2)}
 function prog(e){
   const t=+e.r||0,nx=t,w=+e.w,lg=(e.h||[]).filter(x=>x.s&&x.s.length),last=lg[lg.length-1];let c=0,sg=null;
-  for(let k=lg.length-1;k>=0&&c<2;k--){const x=lg[k];if(x.w!==w||x.t!==t||!x.s.every(v=>v>=nx))break;c++}
+  for(let k=lg.length-1;k>=0&&c<NU;k--){const x=lg[k];if(x.w!==w||x.t!==t||!x.s.every(v=>v>=nx))break;c++}
   const cur=last&&last.w===w&&last.t===t,dir=e.inv?-1:1;
   const fix=(nw,want)=>{if(nw==null)return null;if((nw-w)*dir*want<1)nw=w+dir*want;return Math.max(0,nw)};
   if(e.w===''||isNaN(w))sg=null;
   else if(!ST.includes(t)){const r=ST.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a);sg={ty:'cal',r,s:'Ziel auf '+r+' Wdh. setzen',x:'Dein Ziel liegt bei '+(t||'–')+' Wdh. Das Schema arbeitet mit den Stufen 8 → 10 → 12.'}}
-  else if(cur&&c>=2){
-    if(t<12)sg={ty:'up',r:t+2,s:'Bereit für '+(t+2)+' Wdh.',x:'2 Trainings in Folge alle Sätze ≥ '+nx+' Wdh. ('+lg.slice(-2).map(x=>x.s.join('·')).join(' und ')+'). Nächste Stufe: '+(t+2)+' Wdh.'};
+  else if(cur&&c>=NU){
+    if(t<12)sg={ty:'up',r:t+2,s:'Bereit für '+(t+2)+' Wdh.',x:NU+' Trainings in Folge alle Sätze ≥ '+nx+' Wdh. ('+lg.slice(-NU).map(x=>x.s.join('·')).join(', ')+'). Nächste Stufe: '+(t+2)+' Wdh.'};
     else{const nw=fix(est(e,w,Math.min(...last.s),8),1);
       sg=nw==null?{ty:'bw',s:'Körpergewicht fehlt',x:'Stufe 12 gemeistert. Für das neue Gegengewicht brauche ich dein Körpergewicht (Fortschritt-Tab).'}
-      :{ty:'w',r:8,w:nw,s:'Stufe 12 gemeistert → '+fmt(nw)+' kg × 8',x:'2 Trainings in Folge alle Sätze ≥ 12 Wdh. Geschätztes Gewicht für 8 Wdh. bis zum Versagen: '+fmt(nw)+' kg (vorher '+fmt(w)+' kg). Das erste Training damit zeigt, ob es passt.'}}}
+      :{ty:'w',r:8,w:nw,s:'Stufe 12 gemeistert → '+fmt(nw)+' kg × 8',x:NU+' Trainings in Folge alle Sätze ≥ 12 Wdh. Geschätztes Gewicht für 8 Wdh. bis zum Versagen: '+fmt(nw)+' kg (vorher '+fmt(w)+' kg). Das erste Training damit zeigt, ob es passt.'}}}
   else if(cur&&last.s[0]<=t-2){const nw=fix(est(e,w,last.s[0],t),-1);
     sg=nw==null?{ty:'bw',s:'Körpergewicht fehlt',x:'Zu schwer – für die Berechnung brauche ich dein Körpergewicht.'}
     :{ty:'down',r:t,w:nw,s:'Zu schwer → '+fmt(nw)+' kg',x:'Im 1. Satz nur '+last.s[0]+' statt '+t+' Wdh. geschafft. Geschätztes Gewicht für '+t+' Wdh.: '+fmt(nw)+' kg.'}}
@@ -589,13 +592,20 @@ function endAct(){
   if(!confirm(`Training beenden?\n${mins(en-(A.wu||A.st))}${A.wd?' inkl. Warm-up':''} · ${n}/${t} Übungen`))return;
   const L=items(),lg=[];
   // Erfasste Sätze in die Übungshistorie schreiben (Ersatz-/Zusatzübungen nur, wenn im Katalog vorhanden)
+  const pre=new Set();L.forEach(x=>{if(x.t==='plan'&&(g=>g&&['up','w'].includes(g.ty))(prog(x.e).sg))pre.add(key(x.e))});
   L.filter(x=>x.t!=='skip').forEach(x=>{const s=((A.sets||{})[x.id]||[]).filter(v=>v!=null);if(!s.length)return;
     const w=x.e.w===''||x.e.w==null||isNaN(+x.e.w)?'':+x.e.w;lg.push({n:x.e.n,w,s});
     const c=x.t==='plan'?x.e:catalog().find(o=>key(o)===key(x.e));if(!c)return;
     const ww=w===''?+c.w:w;if(isNaN(ww))return;const t=today(),l=c.h[c.h.length-1];
     const tg=+x.e.r||0;if(l&&l.d===t){l.w=ww;l.s=s;l.t=tg}else c.h.push({d:t,w:ww,s,t:tg});sync(c)});
   D.sess.push({...(lg.length?{lg}:{}),pn:p.name,st:A.wu||A.st,ts:A.st,en,done:n,tot:t,sk:A.skip.length,ch:L.filter(x=>x.t==='rep').map(x=>x.o+' → '+x.e.n),xt:A.xtra.map(e=>e.n),...(A.wd?{wu:A.wd}:{})});
-  D.act=null;save();hideAct();const d=new Date();calY=d.getFullYear();calM=d.getMonth();setView('t')}
+  D.act=null;save();hideAct();const d=new Date();calY=d.getFullYear();calM=d.getMonth();setView('t');
+  // Nach dem Training: neu fällige Steigerungen direkt anzeigen
+  sumL=L.filter(x=>x.t==='plan'&&!pre.has(key(x.e))).map(x=>x.e).filter(e=>(g=>g&&['up','w','bw'].includes(g.ty))(prog(e).sg));
+  if(sumL.length){$('sumL').innerHTML=sumL.map((e,i)=>`<button data-u="${i}">${esc(e.n)}<small>💡 ${esc(prog(e).sg.s)}</small></button>`).join('');$('dSum').showModal()}}
+let sumL=[];
+$('sumL').onclick=ev=>{const b=ev.target.closest('[data-u]');if(!b)return;const e=sumL[+b.dataset.u];$('dSum').close();openSg(e)};
+$('sumX').onclick=()=>$('dSum').close();
 
 // Kalender & Auswertung
 function renderT(){
@@ -670,7 +680,7 @@ function renderG(){
     return `<div class="pgc" data-g="${j}"><div class="grow"><div class="n">${esc(e.n)}${e.inv?'<small>⇅ Gegengew.</small>':''}</div>
     <div class="pgm"><b style="color:var(--tx)">${fmt(e.w)} kg</b> · Start ${fmt(g.f.w)} · <b class="${cl}">${g.d>0?'+':''}${fmt(g.d)} kg${g.f.w?` (${g.pc>0?'+':''}${g.pc.toFixed(0)} %)`:''}</b></div>
     <div class="pgm">${b}${g.l.s?`Wdh. ${g.l.s.join('·')}`:''}</div>
-    ${pr[j].on?`<div class="pgm">Ziel ${pr[j].t} · Aufstieg bei allen ≥ ${pr[j].nx}<span class="stg"><i class="${pr[j].c>0?'on':''}"></i><i class="${pr[j].c>1?'on':''}"></i></span></div>`:''}
+    ${pr[j].on?`<div class="pgm">Ziel ${pr[j].t} · Aufstieg bei allen ≥ ${pr[j].nx}<span class="stg">${Array.from({length:NU},(_,k)=>`<i class="${pr[j].c>k?'on':''}"></i>`).join('')}</span></div>`:''}
     ${pr[j].sg?`<div class="hint${pr[j].sg.i?' i':''}" data-sgg="${j}">💡 ${esc(pr[j].sg.s)}</div>`:''}</div>${spark(e)}</div>`}).join('')
   :'<div class="empty">Noch keine Übungen.</div>');
   $('bwE').onclick=openBw;$('bkO')&&($('bkO').onclick=openBk);
